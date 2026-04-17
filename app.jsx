@@ -10,10 +10,10 @@ const App = () => {
   const [activeTab, setActiveTab] = useState('calculator');
   const [lang, setLang] = useState('en'); // 'en' or 'de'
   const [isBanglaMode, setIsBanglaMode] = useState(true);
-  const [currentGrade, setCurrentGrade] = useState('3.45');
-  const [hscGrade, setHscGrade] = useState('5.00');
-  const [maxGrade, setMaxGrade] = useState('4.00');
-  const [minGrade, setMinGrade] = useState('2.00');
+  const [currentGrade, setCurrentGrade] = useState('');
+  const [hscGrade, setHscGrade] = useState('');
+  const [maxGrade, setMaxGrade] = useState('');
+  const [minGrade, setMinGrade] = useState('');
   
   const [germanGrade, setGermanGrade] = useState(null);
   const [hscGerman, setHscGerman] = useState(null);
@@ -119,11 +119,11 @@ const App = () => {
   const getGradeInfo = (grade) => {
     const g = parseFloat(grade);
     if (isNaN(g)) return { l: "Invalid", c: "text-slate-400", bg: "bg-slate-50", e: "⚠️" };
-    if (g <= 1.5) return { l: lang === 'en' ? "Excellent" : "Sehr Gut", c: "text-emerald-600", bg: "bg-emerald-50", e: "🦍" };
-    if (g <= 2.5) return { l: lang === 'en' ? "Good" : "Gut", c: "text-blue-600", bg: "bg-blue-50", e: "😄" };
-    if (g <= 3.5) return { l: lang === 'en' ? "Satisfactory" : "Befriedigend", c: "text-amber-600", bg: "bg-amber-50", e: "😐" };
-    if (g <= 4.0) return { l: lang === 'en' ? "Sufficient" : "Ausreichend", c: "text-orange-600", bg: "bg-orange-50", e: "😕" };
-    return { l: lang === 'en' ? "Fail" : "Mangelhaft", c: "text-rose-600", bg: "bg-rose-50", e: "🥲" };
+    if (g <= 1.5) return { l: "Sehr Gut / Excellent", c: "text-emerald-600", bg: "bg-emerald-50", e: "🦍" };
+    if (g <= 2.5) return { l: "Gut / Good", c: "text-blue-600", bg: "bg-blue-50", e: "😄" };
+    if (g <= 3.5) return { l: "Befriedigend / Satisfactory", c: "text-amber-600", bg: "bg-amber-50", e: "😐" };
+    if (g <= 4.0) return { l: "Ausreichend / Sufficient", c: "text-orange-600", bg: "bg-orange-50", e: "😕" };
+    return { l: "Mangelhaft / Deficient", c: "text-rose-600", bg: "bg-rose-50", e: "🥲" };
   };
 
   const info = getGradeInfo(overallGrade);
@@ -131,6 +131,11 @@ const App = () => {
   const handleLanguageToggle = () => {
     setLang(prev => prev === 'en' ? 'de' : 'en');
   };
+
+  const overallNumeric = Number.parseFloat(overallGrade);
+  const gradePointerLeft = Number.isFinite(overallNumeric)
+    ? Math.min(100, Math.max(0, (overallNumeric - 1) * 25))
+    : 0;
 
   const formatGrade = (value) => {
     if (value === 'Invalid') return 'Invalid';
@@ -196,8 +201,8 @@ const App = () => {
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
-      const pdfUniLabel = lang === 'en' ? 'UNI -> GER' : 'UNI -> GER';
-      const pdfHscLabel = lang === 'en' ? 'HSC -> GER' : 'HSC -> GER';
+      const pdfUniLabel = String(t.labels.uniGer).replace('➔', '->');
+      const pdfHscLabel = String(t.labels.hscGer).replace('➔', '->');
       const resultLines = [
         `${t.labels.germanGrade}: ${formatGrade(overallGrade)}`,
         `${pdfUniLabel}: ${formatGrade(germanGrade)}`,
@@ -313,8 +318,10 @@ const App = () => {
                       <label className="text-xs font-black text-slate-400 uppercase tracking-widest">{t.labels.uniCgpa}</label>
                       <input
                         type="number" step="0.01" value={currentGrade}
+                        autoComplete="off"
+                        placeholder="3.00"
                         onChange={(e) => setCurrentGrade(e.target.value)}
-                        className="w-full px-6 py-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-rose-500 focus:bg-white outline-none font-bold text-xl transition-all shadow-inner"
+                        className="w-full px-6 py-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-rose-500 focus:bg-white outline-none font-bold text-xl transition-all shadow-inner placeholder:text-slate-300"
                       />
                     </div>
                     {isBanglaMode && (
@@ -322,19 +329,21 @@ const App = () => {
                         <label className="text-xs font-black text-slate-400 uppercase tracking-widest">{t.labels.hscResult}</label>
                         <input
                           type="number" step="0.01" value={hscGrade}
+                          autoComplete="off"
+                          placeholder="5.00"
                           onChange={(e) => setHscGrade(e.target.value)}
-                          className="w-full px-6 py-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-rose-500 focus:bg-white outline-none font-bold text-xl transition-all shadow-inner"
+                          className="w-full px-6 py-5 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-rose-500 focus:bg-white outline-none font-bold text-xl transition-all shadow-inner placeholder:text-slate-300"
                         />
                       </div>
                     )}
                     <div className="grid grid-cols-2 gap-6">
                       <div className="space-y-3">
                         <label className="text-xs font-black text-slate-400 uppercase tracking-widest">{t.labels.maxScale}</label>
-                        <input type="number" step="0.01" value={maxGrade} onChange={(e) => setMaxGrade(e.target.value)} className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-center font-bold" />
+                        <input type="number" step="0.01" value={maxGrade} autoComplete="off" placeholder="4.00" onChange={(e) => setMaxGrade(e.target.value)} className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-center font-bold placeholder:text-slate-300" />
                       </div>
                       <div className="space-y-3">
                         <label className="text-xs font-black text-slate-400 uppercase tracking-widest">{t.labels.minPass}</label>
-                        <input type="number" step="0.01" value={minGrade} onChange={(e) => setMinGrade(e.target.value)} className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-center font-bold" />
+                        <input type="number" step="0.01" value={minGrade} autoComplete="off" placeholder="2.00" onChange={(e) => setMinGrade(e.target.value)} className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-center font-bold placeholder:text-slate-300" />
                       </div>
                     </div>
                   </div>
@@ -354,7 +363,7 @@ const App = () => {
                   <div className="flex flex-col md:flex-row items-center gap-12">
                     <div className="relative">
                       <div className={`text-[12rem] font-black leading-none tracking-tighter transition-all ${info.c}`}>
-                        {overallGrade}
+                        {overallGrade ?? '--'}
                       </div>
                       <div className="absolute -bottom-4 left-0 w-full text-center">
                         <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">{t.labels.germanGrade}</span>
@@ -371,7 +380,7 @@ const App = () => {
                           <div className="absolute h-full w-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 opacity-20"></div>
                           <div 
                             className="absolute h-full w-2 bg-slate-900 rounded-full transition-all duration-700 ease-out z-10 shadow-lg"
-                            style={{ left: `${Math.min(100, Math.max(0, (parseFloat(overallGrade) - 1) * 25))}%`, transform: 'translateX(-50%)' }}
+                            style={{ left: `${gradePointerLeft}%`, transform: 'translateX(-50%)' }}
                           ></div>
                         </div>
                       </div>
@@ -419,11 +428,11 @@ const App = () => {
                 </div>
                 <div className="space-y-2">
                   {[
-                    { r: "1.0 - 1.5", l: lang === 'en' ? "Excellent" : "Sehr Gut", p: "90-100%", c: "bg-emerald-500" },
-                    { r: "1.6 - 2.5", l: lang === 'en' ? "Good" : "Gut", p: "80-89%", c: "bg-blue-500" },
-                    { r: "2.6 - 3.5", l: lang === 'en' ? "Satisfactory" : "Befriedigend", p: "65-79%", c: "bg-amber-500" },
-                    { r: "3.6 - 4.0", l: lang === 'en' ? "Sufficient" : "Ausreichend", p: "50-64%", c: "bg-orange-500" },
-                    { r: "4.1 - 5.0", l: lang === 'en' ? "Deficient" : "Mangelhaft", p: "0-49%", c: "bg-rose-500" }
+                    { r: "1.0 - 1.5", l: "Sehr Gut / Excellent", p: "90-100%", c: "bg-emerald-500" },
+                    { r: "1.6 - 2.5", l: "Gut / Good", p: "80-89%", c: "bg-blue-500" },
+                    { r: "2.6 - 3.5", l: "Befriedigend / Satisfactory", p: "65-79%", c: "bg-amber-500" },
+                    { r: "3.6 - 4.0", l: "Ausreichend / Sufficient", p: "50-64%", c: "bg-orange-500" },
+                    { r: "4.1 - 5.0", l: "Mangelhaft / Deficient", p: "0-49%", c: "bg-rose-500" }
                   ].map((item, i) => (
                     <div key={i} className="flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50 transition-colors">
                       <div className="flex items-center gap-4">
@@ -478,7 +487,7 @@ const App = () => {
               </div>
               <div className="flex-1 text-center md:text-left">
                 <h3 className="text-xl font-black text-slate-900">Musfiqur</h3>
-                <p className="text-sm font-bold text-slate-400 mt-1">{lang === 'en' ? 'Building software for the web' : 'Software-Entwicklung für das Web'}</p>
+                <p className="text-sm font-bold text-slate-400 mt-1">{lang === 'en' ? 'AI/ML Research Enthusiast || Web Developer' : 'Web-Entwickler || KI/ML-Forscher'}</p>
                 <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
                   <a
                     href="https://www.linkedin.com/in/musfiqur661/"
